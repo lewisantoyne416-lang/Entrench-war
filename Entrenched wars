@@ -1,0 +1,118 @@
+local a = game:GetService("Players")
+local b = a.LocalPlayer
+local c = game:GetService("RunService")
+
+local d = {
+    [1] = true,
+    [2] = true,
+    [3] = true,
+    [4] = Color3.fromRGB(0, 0, 255),
+    [5] = Color3.fromRGB(255, 0, 0)
+}
+
+local e = {}
+
+local function f(g)
+    if e[g] then return e[g] end
+    
+    local h = Instance.new("Highlight")
+    h.Name = "|_|"
+    h.Adornee = g
+    h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    h.FillColor = d[4]
+    h.FillTransparency = 0.8
+    h.OutlineColor = d[5]
+    h.OutlineTransparency = 0
+    h.Parent = g
+    
+    e[g] = h
+    return h
+end
+
+local function i(g)
+    local j = e[g]
+    if j then
+        j:Destroy()
+        e[g] = nil
+    else
+        local k = g:FindFirstChild("|_|")
+        if k then
+            k:Destroy()
+        end
+    end
+end
+
+local function l(m)
+    m.CharacterAdded:Connect(function(g)
+        g:WaitForChild("Humanoid")
+        
+        local n = g:WaitForChild("Humanoid")
+        n.Died:Connect(function()
+            i(g)
+        end)
+    end)
+end
+
+local function o(m)
+    if m.Character then
+        i(m.Character)
+    end
+end
+
+for p, m in ipairs(a:GetPlayers()) do
+    if m ~= b then
+        l(m)
+    end
+end
+
+a.PlayerAdded:Connect(l)
+a.PlayerRemoving:Connect(o)
+
+local q = 0.5
+local r = 0
+
+c.Heartbeat:Connect(function(s)
+    r = r + s
+    if r < q then return end
+    r = 0
+    
+    if not d[1] then
+        for g, h in pairs(e) do
+            if h then
+                h.Enabled = false
+            end
+        end
+        return
+    end
+    
+    for p, m in ipairs(a:GetPlayers()) do
+        if m ~= b and m.Character then
+            local n = m.Character:FindFirstChild("Humanoid")
+            local t = m.Character:FindFirstChild("HumanoidRootPart")
+            
+            if n and t and n.Health > 0 then
+                local u = not (d[2] and m.Team == b.Team)
+                
+                if u and d[3] then
+                    local h = f(m.Character)
+                    h.Enabled = true
+                    
+                    h.FillColor = d[4]
+                    h.OutlineColor = d[5]
+                else
+                    i(m.Character)
+                end
+            else
+                i(m.Character)
+            end
+        end
+    end
+end)
+
+game:GetService("UserInputService").WindowFocused:Connect(function()
+    for p, m in ipairs(a:GetPlayers()) do
+        if m ~= b and m.Character then
+            i(m.Character)
+        end
+    end
+end)
